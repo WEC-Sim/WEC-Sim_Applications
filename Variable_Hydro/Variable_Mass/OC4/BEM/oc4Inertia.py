@@ -116,10 +116,10 @@ def oc4Inertia(draft):
     massDF.to_csv(massCSV, index=False, header=False)
     return
 
-# start = 18
-# end = 22
-# step = 0.05
-# drafts = np.arange(start, end, step)
-# for i in range(len(drafts)):
-#     oc4Inertia(drafts[i])
-oc4Inertia(22)
+start = 18
+end = 22
+step = 0.01
+drafts = np.arange(start, end, step)
+for i in range(len(drafts)):
+    oc4Inertia(drafts[i])
+# oc4Inertia(22)

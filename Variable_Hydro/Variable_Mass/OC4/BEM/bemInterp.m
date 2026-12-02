@@ -48,6 +48,7 @@ for i = 1:numDraftNames*numMeshNames
     % Access the different folders
     cd(folderNames(i))
     allHydro(i).Vo = h5read("results.h5",'/body1/properties/disp_vol');
+    allHydro(i).Awp = allHydro(i).Khs(3,3);
     % Return to main folder
     cd ..\
 end
@@ -57,11 +58,11 @@ end
 %% interpolate BEM data to greater directional fidelity
 nDrafts = length(drafts);
 draftsInds = 1:nDrafts;
-newDrafts = 18:0.05:22;
+newDrafts = 18:0.01:22;
 newDrafts  = setdiff(newDrafts, drafts); % remove values repeated in drafts
 drafts(end+1:end+length(newDrafts)) = newDrafts;
 
-vars = {'A', 'Ainf', 'B', 'cg', 'cb', 'Vo',...
+vars = {'A', 'Ainf', 'B', 'cg', 'cb', 'Vo', 'Awp',...
     'ex_re', 'ex_im', ...
     'sc_re', 'sc_im', ...
     'fk_re', 'fk_im'}; % drafts dependent BEM variables
@@ -114,10 +115,10 @@ for i = 1:length(hydro_sorted)
     hydro = radiationIRF(hydro_sorted(i),60,[],[],[],[]);
     hydro = excitationIRF(hydro,157,[],[],[],[]);
 
-    % % Skip files that have already been written because writeBEMIOH5 is slow
-    % if ~isfile([hydro.file '.h5'])
-    %     writeBEMIOH5(hydro);
-    % end
+    % Skip files that have already been written because writeBEMIOH5 is slow
+    if ~isfile([hydro.file '.h5'])
+        writeBEMIOH5(hydro);
+    end
 
     writeBEMIOH5(hydro);
 end
