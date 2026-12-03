@@ -10,6 +10,42 @@ if ~exist('mcr','var')
     ylabel('CG depth (m)');
     legend('Body position','Hydrodata utilized');
     title('Verification of hydrodynamic data indexing');
+
+    % Plot IRF contour 
+    f = figure();
+    time = 0:simu.cicDt:simu.cicEndTime;
+    state = bemDepths;
+    dof = 3;
+    irf = squeeze(body(1).variableHydro.radiationIrfSurface(:,dof,dof,:));
+    contourf(time, state, irf', 50, 'LineColor', 'none');
+    xlabel('Time History (s)');
+    ylabel('Depth (m)');
+    colorbar;
+    title('Varying Radiation IRF Contour');
+    saveas(f, 'irf_contour.jpeg');
+
+    % Optionally draw line on top of contour
+    hold on
+    nt = length(output.bodies(1).time);
+    inds = [nt-simu.cicEndTime/simu.dtOut nt];
+    index_trace = output.bodies(1).hydroForceIndex(inds(1):inds(2));
+    state_trace = state(index_trace);
+    time_trace = output.bodies(1).time(inds(2)) - output.bodies(1).time(inds(1):inds(2));
+    plot(time_trace, state_trace, 'r--');
+    legend('IRF Contour','Sample trace of state history')
+    saveas(f, 'irf_contour_traced.jpeg');
+    hold off
+
+    % Plot IRF surface
+    f = figure();
+    surf(time, state, irf','EdgeColor','none');
+    xlabel('Time History (s)');
+    ylabel('Depth (m)');
+    zlabel('IRF magnitude');
+    title('Varying Radiation IRF Surface');
+    colorbar;
+    view(-14, 42)
+    saveas(f, 'irf_surface.jpeg');
 else
     if imcr==1
         % Initialize the mcr output structure
