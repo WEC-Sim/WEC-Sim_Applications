@@ -32,9 +32,24 @@ if ~exist('mcr','var')
     state_trace = state(index_trace);
     time_trace = output.bodies(1).time(inds(2)) - output.bodies(1).time(inds(1):inds(2));
     plot(time_trace, state_trace, 'r--');
-    legend('IRF Contour','Sample trace of state history')
+    legend('IRF Contour','State history')
     saveas(f, 'irf_contour_traced.jpeg');
     hold off
+
+    % Plot instantaneous IRF used at end of simulation;
+    for it = 1:length(time_trace)
+        s = state_trace(it);
+        t = time_trace(it);
+        [~,s_ind] = min(abs(state-s));
+        [~,t_ind] = min(abs(time-t));
+        instantaneous_irf(it) = irf(t_ind, s_ind);
+    end
+    f = figure();
+    plot(time_trace, instantaneous_irf);
+    xlabel('Time History (s)');
+    ylabel('IRF magnitude');
+    title('Instantaneous IRF Sample');
+    saveas(f, 'irf_instant.jpeg');
 
     % Plot IRF surface
     f = figure();
