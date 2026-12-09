@@ -1,0 +1,5 @@
+! generic configuration file:  config.wam
+ RAMGBMAX=64.0    (max RAM for all CPUs)
+ NCPU=4          (number of CPUs)
+ USERID_PATH=C:\\WAMITv7    (path to WAMIT license)
+ LICENSE_PATH=C:\\WAMITv7   (path to WAMIT license)
