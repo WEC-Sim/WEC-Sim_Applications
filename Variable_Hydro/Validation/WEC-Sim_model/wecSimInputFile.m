@@ -15,15 +15,15 @@ simu.dtOut = 0.05;
 simu.cicEndTime = 30;
 simu.reloadH5Data = 1;
 
-PTO_motion_amplitude = 6; % CFD cases at 2.5, 4, 5, 6m amplitudes
+PTO_motion_amplitude = 3.5; % CFD cases at 2.5, 4, 5, 6m amplitudes
 PTO_motion_period = 10; % s period
 
 %% Wave Information 
 % % noWaveCIC, no waves with radiation CIC  
-waves = waveClass('noWave');       % Initialize Wave Class and Specify Type  
-waves.period = PTO_motion_period;
+% waves = waveClass('noWave');       % Initialize Wave Class and Specify Type  
+% waves.period = PTO_motion_period;
 
-% waves = waveClass('noWaveCIC');       % Initialize Wave Class and Specify Type  
+waves = waveClass('noWaveCIC');       % Initialize Wave Class and Specify Type  
 
 % % Regular Waves  
 % waves = waveClass('regular');           % Initialize Wave Class and Specify Type                                 

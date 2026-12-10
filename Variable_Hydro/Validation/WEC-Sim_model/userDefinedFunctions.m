@@ -1,5 +1,8 @@
+% Visualize and save response after each case
+eq_index = body(1).variableHydro.hydroForceIndexInitial;
 
 if ~exist('mcr','var')
+    % Visualize results when not an MCR run
     output.plotForces(1,3);
     output.plotResponse(1,3);
 
@@ -37,18 +40,31 @@ if ~exist('mcr','var')
     hold off
 
     % Plot instantaneous IRF used at end of simulation;
+    instantaneous_irf = nan(1,length(time_trace));
+    irf_3m = nan(1,length(time_trace));
+    irf_eq = nan(1,length(time_trace));
+    irf_15m = nan(1,length(time_trace));
     for it = 1:length(time_trace)
         s = state_trace(it);
         t = time_trace(it);
         [~,s_ind] = min(abs(state-s));
         [~,t_ind] = min(abs(time-t));
         instantaneous_irf(it) = irf(t_ind, s_ind);
+        irf_3m(it) = irf(t_ind, 1);
+        irf_eq(it) = irf(t_ind, eq_index);
+        irf_15m(it) = irf(t_ind, end);
     end
     f = figure();
-    plot(time_trace, instantaneous_irf);
+    plot(time_trace, instantaneous_irf,...
+         time_trace, irf_eq, '--');
+    hold on
+    plot(time_trace, irf_3m, '-.k');
+    plot(time_trace, irf_15m, ':k');
+    hold off
+    legend('Variable hydro', sprintf('%.1fm depth (equilibrium)', abs(bemDepths(eq_index))),'3m depth', '15m depth');
     xlabel('Time History (s)');
     ylabel('IRF magnitude');
-    title('Instantaneous IRF Sample');
+    title('Instantaneous IRF Samples');
     saveas(f, 'irf_instant.jpeg');
 
     % Plot IRF surface
@@ -62,6 +78,7 @@ if ~exist('mcr','var')
     view(-14, 42)
     saveas(f, 'irf_surface.jpeg');
 else
+    % Save relevant data during MCR runs
     if imcr==1
         % Initialize the mcr output structure
         mcrOut = struct();
@@ -99,4 +116,4 @@ else
 
         % plotMCR
     end
-end 
+end
