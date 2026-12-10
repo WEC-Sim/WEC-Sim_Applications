@@ -45,21 +45,20 @@ for i = 1:length(res_str)
 end
 
 %% Plot capytaine data together
-myPlots(hydroData, hydroCubit, nPanels, "capy mesh, n = ", "cubit mesh, n = ");
-myPlots(hydroCubit, hydroWAMIT, nPanels, "capy, n = ", "wamit, n = ");
+myPlots(hydroData, hydroCubit, "capy mesh, n = "+string(nPanels)', "cubit mesh, n = "+string(nPanels)');
+myPlots(hydroCubit, hydroWAMIT, "capy, n = "+string(nPanels)', "wamit, n = "+string(nPanels)');
 
-
-function myPlots(data1, data2, nPanels, leg1, leg2)
+function myPlots(data1, data2, leg1, leg2)
 colors = orderedcolors("gem");
 figure()
 tiledlayout(2,3)
 for j = 1:2
     nexttile
     hold on
-    for i = 1:5
+    for i = 1:length(data1)
         plot(squeeze(data1(i).w), squeeze(data1(i).A(3,3,:)), 'Color', colors(i,:));
     end
-    for i = 1:5
+    for i = 1:length(data2)
         plot(squeeze(data2(i).w), squeeze(data2(i).A(3,3,:)), 'Color', colors(i,:), 'LineStyle', '--');
     end
     if j == 2
@@ -71,10 +70,10 @@ for j = 1:2
     
     nexttile
     hold on
-    for i = 1:5
+    for i = 1:length(data1)
         plot(squeeze(data1(i).w), squeeze(data1(i).B(3,3,:)), 'Color', colors(i,:));
     end
-    for i = 1:5
+    for i = 1:length(data2)
         plot(squeeze(data2(i).w), squeeze(data2(i).B(3,3,:)), 'Color', colors(i,:), 'LineStyle', '--');
     end
     if j == 2
@@ -86,10 +85,10 @@ for j = 1:2
     
     nexttile
     hold on
-    for i = 1:5
+    for i = 1:length(data1)
         plot(squeeze(data1(i).w), squeeze(data1(i).ex_ma(3,1,:)), 'Color', colors(i,:));
     end
-    for i = 1:5
+    for i = 1:length(data2)
         plot(squeeze(data2(i).w), squeeze(data2(i).ex_ma(3,1,:)), 'Color', colors(i,:), 'LineStyle', '--');
     end
     if j == 2
@@ -100,8 +99,7 @@ for j = 1:2
     ylabel('Excitation magnitude (-)');
 
     if j == 1
-        legendStr = [leg1+string(nPanels)' ...
-            leg2+string(nPanels)'];
+        legendStr = [leg1 leg2];
         legend(legendStr);
         sgtitle('Heave hydrodynamic coefficients (-)');
     end
