@@ -7,6 +7,22 @@ cicTime = 30;
 volume = pi/4*25^2*5;
 density = 1000;
 g = 9.81;
+diameter = 25;
+height = 5;
+
+%% Analytical/experimental results
+analytical.time = 0:0.01:50;
+analytical.position = -6.5 + cfdData.PTO_motion_amplitude .* sin(2*pi/period*analytical.time');
+analytical.velocity = cfdData.PTO_motion_amplitude*2*pi/period .* cos(2*pi/period*analytical.time');
+analytical.acceleration = cfdData.PTO_motion_amplitude*(2*pi/period)^2 .* sin(2*pi/period*analytical.time');
+analytical.addedMass = 8/3*density*(diameter/2)^3;
+analytical.ca = analytical.addedMass / (density*volume);
+analytical.cm = analytical.ca+1;
+analytical.cd = 1.12;
+analytical.area = pi/4*diameter^2;
+analytical.force = density*analytical.cm*volume*analytical.acceleration + ...
+                   1/2*density*analytical.cd*analytical.area*analytical.velocity.*abs(analytical.velocity) + ...
+                   density*volume*g;
 
 %% Read CFD data
 cfdFile = fullfile('CFD_Data/CalmWater.xlsx');
@@ -27,18 +43,21 @@ time_peak = cfdData.time(ind_cfd_max(1), :);
 cfdData.timeshift = time_peak - 10/4;
 cfdData.time = cfdData.time - cfdData.timeshift;
 
+
 %% Visualize results
 % skip 5m and 6m amplitudes at the 6.5m depth because they emerge from the water
 % Skip 0.75m amplitude - no CFD data
+anDataInds = [1 3 4]; % 0.25m, 2.5m, 4m
 cfdDataInds = [1 3 4]; % 0.25m, 2.5m, 4m
 wsVHDataInds = [1 3 4]; % 0.25m, 2.5m, 4m
 wsDataInds = wsVHDataInds+6; % 0.25m, 2.5m, 4m
-lineStyles = {'-','--',':'}; % WSVH, WS, CFD
+lineStyles = {'-','--',':','-.'}; % WSVH, WS, CFD
 
 colors = orderedcolors("gem");
 legendString = ["WSVH, A="+string(mcrOut.PTO_motion_amplitude(wsVHDataInds)) ...
     "WS, A="+string(mcrOut.PTO_motion_amplitude(wsDataInds)) ...
-    "CFD, A="+string(cfdData.PTO_motion_amplitude(cfdDataInds))];
+    "CFD, A="+string(cfdData.PTO_motion_amplitude(cfdDataInds))...
+    "Analytical, A="+string(cfdData.PTO_motion_amplitude(cfdDataInds))];
 xlims = [2 4];
 figure()
 hold on
@@ -51,6 +70,9 @@ end
 if period == 10
     for i = cfdDataInds
         plot(cfdData.time(:,i)/cfdData.PTO_motion_period(1,i), cfdData.position(:,i), lineStyles{3}, 'Color', colors(i,:));
+    end
+    for i = anDataInds
+        plot(analytical.time/cfdData.PTO_motion_period(1,i), analytical.position(:,i), lineStyles{4}, 'Color', colors(i,:));
     end
 end
 hold off
@@ -108,6 +130,9 @@ for j = 1:2
     if period == 10
         for i = cfdDataInds
             plot(cfdData.time(:,i)/cfdData.PTO_motion_period(1,i), cfdData.force(:,i), lineStyles{3}, 'Color', colors(i,:));
+        end
+        for i = anDataInds
+            plot(analytical.time/cfdData.PTO_motion_period(1,i), analytical.force(:,i), lineStyles{4}, 'Color', colors(i,:));
         end
     end
     hold off
